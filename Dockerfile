@@ -20,7 +20,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build -o partner-service ./cmd/server
 FROM alpine:3.18
 
 
-WORKDIR /root/
+WORKDIR /app
 
 # Install ca-certificates to enable HTTPS calls (if needed)
 RUN apk --no-cache add ca-certificates
