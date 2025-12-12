@@ -5,20 +5,31 @@ variables:
 stages:
  - build-container 
  - development-test
-#  - production-release
+ - production-release
 
 
 create container image:
   stage: build-container
   only:
     - dev
+    - main
   tags:
     - shared-runner
   script:
-    - docker build -t $DOCKER_IMAGE .
-    - docker tag $DOCKER_IMAGE $DOCKER_IMAGE:latest
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    - docker push $DOCKER_IMAGE:latest
+    - docker build -t $DOCKER_IMAGE .
+    
+    # Tagging logic
+    - |
+      if [[ "$CI_COMMIT_BRANCH" == "dev" ]]; then
+        docker tag $DOCKER_IMAGE $DOCKER_IMAGE:dev
+        docker push $DOCKER_IMAGE:dev
+      fi
+    - |
+      if [[ "$CI_COMMIT_BRANCH" == "main" ]]; then
+        docker tag $DOCKER_IMAGE $DOCKER_IMAGE:latest
+        docker push $DOCKER_IMAGE:latest
+      fi
 
 build to staging:
   stage: development-test
@@ -30,21 +41,42 @@ build to staging:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - docker container stop $APP_NAME || true
     - docker rm $APP_NAME || true
-    - docker rmi $DOCKER_IMAGE:latest || true
-    # - docker run -d --name $APP_NAME -e GO_ENV=development $DOCKER_IMAGE:latest
-    - docker run -d --name $APP_NAME --env-file .env GO_ENV=development $DOCKER_IMAGE:latest
+    - docker rmi $DOCKER_IMAGE:dev || true
+    
+    # Generate .env from GitLab CI Variables
+    - echo "APP_PORT=8080" > .env
+    - echo "MONGODB_DSN=$MONGODB_DSN" >> .env
+    - echo "MONGO_DB=$MONGO_DB" >> .env
+    - echo "MONGO_USER=$MONGO_USER" >> .env
+    - echo "MONGO_PASSWORD=$MONGO_PASSWORD" >> .env
+    - echo "AUTH_USER=$AUTH_USER" >> .env
+    - echo "AUTH_PASSWORD=$AUTH_PASSWORD" >> .env
+    - echo "JWT_SECRET=$JWT_SECRET" >> .env
+    
+    - docker run -d -p 8080:8080 --name $APP_NAME --env-file .env $DOCKER_IMAGE:dev
     - echo "fin deploy to staging"
 
-# build to production:
-#   stage: production-release
-#   only:
-#     - main
-#   tags:
-#     - asynqmon-beta
-#   script:
-#     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-#     - docker container stop $APP_NAME || true
-#     - docker rm $APP_NAME || true
-#     - docker rmi $DOCKER_IMAGE:latest || true
-#     - docker run -d --name $APP_NAME -e GO_ENV=production -e CREDENTIALS_FILE=credentials-prod.json -e TOKEN_FILE=token-prod.json $DOCKER_IMAGE:latest
-#     - echo "fin deploy to production"
+build to production:
+  stage: production-release
+  only:
+    - main
+  tags:
+    - asynqmon-beta
+  script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker container stop $APP_NAME || true
+    - docker rm $APP_NAME || true
+    - docker rmi $DOCKER_IMAGE:latest || true
+    
+    # Generate .env for Production (Variables will be different based on Env Scope)
+    - echo "APP_PORT=8080" > .env
+    - echo "MONGODB_DSN=$MONGODB_DSN" >> .env
+    - echo "MONGO_DB=$MONGO_DB" >> .env
+    - echo "MONGO_USER=$MONGO_USER" >> .env
+    - echo "MONGO_PASSWORD=$MONGO_PASSWORD" >> .env
+    - echo "AUTH_USER=$AUTH_USER" >> .env
+    - echo "AUTH_PASSWORD=$AUTH_PASSWORD" >> .env
+    - echo "JWT_SECRET=$JWT_SECRET" >> .env
+    
+    - docker run -d -p 8080:8080 --name $APP_NAME --env-file .env $DOCKER_IMAGE:latest
+    - echo "fin deploy to production"
