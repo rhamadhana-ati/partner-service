@@ -30,13 +30,15 @@ type loginResponse struct {
 }
 
 type jwtCustomClaims struct {
-	Username string `json:"username"`
+	Username  string `json:"username"`
+	Role      string `json:"role"`
+	CompanyID string `json:"companyId"`
 	jwt.RegisteredClaims
 }
 
 // Login godoc
 // @Summary Login to get bearer token
-// @Description Login with username and password default user : atiuser password : ati1234
+// @Description Login with username and password default user : atiuser password : ati1234. For test partner use user: test / password: test
 // @Tags auth
 // @Accept json
 // @Produce json
@@ -50,15 +52,26 @@ func (h *AuthHandler) Login(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
 	}
 
-	// Validate credentials
-	if req.Username != h.cfg.AuthUser || req.Password != h.cfg.AuthPassword {
+	var role, companyID string
+
+	// Check for Admin
+	if req.Username == h.cfg.AuthUser && req.Password == h.cfg.AuthPassword {
+		role = "admin"
+		companyID = "" // Admin has no specific company, or access to all
+	} else if req.Username == "test" && req.Password == "test" {
+		// Hardcoded Test Partner
+		role = "partner"
+		companyID = "test"
+	} else {
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "invalid credentials"})
 	}
 
 	// Set custom claims
 	claims := &jwtCustomClaims{
-		req.Username,
-		jwt.RegisteredClaims{
+		Username:  req.Username,
+		Role:      role,
+		CompanyID: companyID,
+		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * 72)),
 		},
 	}

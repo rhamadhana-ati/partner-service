@@ -6,6 +6,7 @@ import (
 	"partner-service/internal/domain/entity"
 	"partner-service/internal/usecase"
 
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/labstack/echo/v4"
 )
 
@@ -65,6 +66,17 @@ func (h *PartnerHandler) Create(c echo.Context) error {
 // @Router /partners/{id} [get]
 func (h *PartnerHandler) Get(c echo.Context) error {
 	id := c.Param("id")
+
+	// Authorization Check
+	user := c.Get("user").(*jwt.Token)
+	claims := user.Claims.(jwt.MapClaims)
+	role := claims["role"].(string)
+	userCompanyID := claims["companyId"].(string)
+
+	if role == "partner" && userCompanyID != id {
+		return c.JSON(http.StatusForbidden, map[string]string{"error": "forbidden accessing other partner data"})
+	}
+
 	partner, err := h.usecase.GetPartner(c.Request().Context(), id)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
@@ -115,6 +127,17 @@ type updatePartnerRequest struct {
 // @Router /partners/{id} [put]
 func (h *PartnerHandler) Update(c echo.Context) error {
 	id := c.Param("id")
+
+	// Authorization Check
+	user := c.Get("user").(*jwt.Token)
+	claims := user.Claims.(jwt.MapClaims)
+	role := claims["role"].(string)
+	userCompanyID := claims["companyId"].(string)
+
+	if role == "partner" && userCompanyID != id {
+		return c.JSON(http.StatusForbidden, map[string]string{"error": "forbidden accessing other partner data"})
+	}
+
 	var req updatePartnerRequest
 	if err := c.Bind(&req); err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid request"})
@@ -141,6 +164,17 @@ func (h *PartnerHandler) Update(c echo.Context) error {
 // @Router /partners/{id} [delete]
 func (h *PartnerHandler) Delete(c echo.Context) error {
 	id := c.Param("id")
+
+	// Authorization Check
+	user := c.Get("user").(*jwt.Token)
+	claims := user.Claims.(jwt.MapClaims)
+	role := claims["role"].(string)
+	userCompanyID := claims["companyId"].(string)
+
+	if role == "partner" && userCompanyID != id {
+		return c.JSON(http.StatusForbidden, map[string]string{"error": "forbidden accessing other partner data"})
+	}
+
 	if err := h.usecase.DeletePartner(c.Request().Context(), id); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	}

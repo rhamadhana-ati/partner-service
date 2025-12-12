@@ -37,19 +37,19 @@ func LoadConfig() (*Config, error) {
 
 	// Set defaults and override with env vars
 	config := &Config{
-		AppVersion:   getEnv("APP_VERSION", "1.0.0"),
-		Port:         getEnv("APP_PORT", "8080"), // Changed to match your .env
+		AppVersion:   getEnv("APP_VERSION", ""),
+		Port:         getEnv("APP_PORT", ""),
 		ReadTimeout:  time.Duration(getEnvAsInt("READ_TIMEOUT", 30)) * time.Second,
 		WriteTimeout: time.Duration(getEnvAsInt("WRITE_TIMEOUT", 30)) * time.Second,
 
-		MongoURI:      getEnv("MONGODB_DSN", "mongodb+srv://doadmin:2O3S14QeBP6x950Y@daisi-db-mongodb-sgp1-dev-18fbb9d5.mongo.ondigitalocean.com/daisi?tls=true&authSource=admin&replicaSet=daisi-db-mongodb-sgp1-dev"),
-		MongoDB:       getEnv("MONGO_DB", "daisi"),
-		MongoUser:     getEnv("MONGO_USER", "doadmin"),
-		MongoPassword: getEnv("MONGO_PASSWORD", "2O3S14QeBP6x950Y"),
+		MongoURI:      getEnv("MONGODB_DSN", ""),
+		MongoDB:       getEnv("MONGO_DB", ""),
+		MongoUser:     getEnv("MONGO_USER", ""),
+		MongoPassword: getEnv("MONGO_PASSWORD", ""),
 
-		AuthUser:     getEnv("AUTH_USER", "atiuser"),
-		AuthPassword: getEnv("AUTH_PASSWORD", "ati1234"),
-		JWTSecret:    getEnv("JWT_SECRET", "secret-key"),
+		AuthUser:     getEnv("AUTH_USER", ""),
+		AuthPassword: getEnv("AUTH_PASSWORD", ""),
+		JWTSecret:    getEnv("JWT_SECRET", ""),
 	}
 
 	return config, nil

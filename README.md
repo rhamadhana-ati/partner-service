@@ -104,6 +104,19 @@ curl -X PUT http://localhost:8080/partners/<id> \
 
 ### Delete Partner
 
+
+## 🐳 Docker Deployment
+
+### Build the Image
+
+```bash
+docker build -t partner-service .
+```
+
+### Run the Container
+
 ```bash
 curl -X DELETE http://localhost:8080/partners/<id>
+docker run -p 8080:8080 --env-file .env partner-service
 ```
+

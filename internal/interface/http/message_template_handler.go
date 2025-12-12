@@ -6,6 +6,7 @@ import (
 	"partner-service/internal/domain/entity"
 	"partner-service/internal/usecase"
 
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/labstack/echo/v4"
 )
 
@@ -89,6 +90,17 @@ func (h *MessageTemplateHandler) Create(c echo.Context) error {
 // @Router /partners/{id}/templates [get]
 func (h *MessageTemplateHandler) GetByPartner(c echo.Context) error {
 	partnerID := c.Param("id")
+
+	// Authorization Check
+	user := c.Get("user").(*jwt.Token)
+	claims := user.Claims.(jwt.MapClaims)
+	role := claims["role"].(string)
+	userCompanyID := claims["companyId"].(string)
+
+	if role == "partner" && userCompanyID != partnerID {
+		return c.JSON(http.StatusForbidden, map[string]string{"error": "forbidden accessing other partner data"})
+	}
+
 	templates, err := h.mtUsecase.GetByCompany(c.Request().Context(), partnerID)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
