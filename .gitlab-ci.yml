@@ -1,6 +1,6 @@
 variables:
   APP_NAME: "partner-service"
-  DOCKER_IMAGE: "reg.atibusinessgroup.com/hermes/partner/$APP_NAME"
+  DOCKER_IMAGE: "reg.atibusinessgroup.com/hermes/partner-service/$APP_NAME"
 
 stages:
  - build-container 
@@ -23,7 +23,7 @@ create container image:
 build to staging:
   stage: development-test
   only:
-    - staging
+    - dev
   tags:
     - hermes-be-dev
   script:
