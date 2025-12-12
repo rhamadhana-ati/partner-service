@@ -117,6 +117,5 @@ docker build -t partner-service .
 
 ```bash
 curl -X DELETE http://localhost:8080/partners/<id>
-docker run -p 8080:8080 --env-file .env partner-service
+docker run -d -p 8080:8080 --name partner-service --env-file .env partner-service
 ```
-
