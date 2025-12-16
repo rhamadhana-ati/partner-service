@@ -70,5 +70,16 @@ func (s *partnerUsecase) UpdatePartner(ctx context.Context, id string, name, ema
 }
 
 func (s *partnerUsecase) DeletePartner(ctx context.Context, id string) error {
-	return s.repo.Delete(ctx, id)
+	partner, err := s.repo.GetByID(ctx, id)
+	if err != nil {
+		return err
+	}
+	if partner == nil {
+		return errors.New("partner not found")
+	}
+
+	partner.Status = entity.PartnerStatusInactive
+	partner.UpdatedAt = time.Now()
+
+	return s.repo.Update(ctx, partner)
 }
