@@ -44,14 +44,21 @@ build to staging:
     - docker rmi $DOCKER_IMAGE:dev || true
     
     # Generate .env from GitLab CI Variables (without extra quotes)
+    # Strip any surrounding quotes from MONGODB_DSN
+    - CLEAN_MONGODB_DSN=$(echo "$MONGODB_DSN" | sed 's/^"//;s/"$//')
     - printf 'APP_PORT=8080\n' > .env
-    - printf 'MONGODB_DSN=%s\n' "$MONGODB_DSN" >> .env
+    - printf 'MONGODB_DSN=%s\n' "$CLEAN_MONGODB_DSN" >> .env
     - printf 'MONGO_DB=%s\n' "$MONGO_DB" >> .env
     - printf 'MONGO_USER=%s\n' "$MONGO_USER" >> .env
     - printf 'MONGO_PASSWORD=%s\n' "$MONGO_PASSWORD" >> .env
     - printf 'AUTH_USER=%s\n' "$AUTH_USER" >> .env
     - printf 'AUTH_PASSWORD=%s\n' "$AUTH_PASSWORD" >> .env
     - printf 'JWT_SECRET=%s\n' "$JWT_SECRET" >> .env
+    
+    # Debug - show what was generated
+    - echo "=== Generated .env file ==="
+    - cat .env
+    - echo "==========================="
     
     - docker run -d --network host --name $APP_NAME --env-file .env $DOCKER_IMAGE:dev
     - echo "fin deploy to staging"
