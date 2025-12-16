@@ -53,7 +53,7 @@ build to staging:
     - echo "AUTH_PASSWORD=$AUTH_PASSWORD" >> .env
     - echo "JWT_SECRET=$JWT_SECRET" >> .env
     
-    - docker run -d -p 8080:8080 --name $APP_NAME --env-file .env --privileged $DOCKER_IMAGE:dev
+    - docker run -d --name $APP_NAME --env-file .env $DOCKER_IMAGE:dev
     - echo "fin deploy to staging"
 
 build to production:
