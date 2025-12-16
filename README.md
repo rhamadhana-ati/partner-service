@@ -119,3 +119,16 @@ docker build -t partner-service .
 curl -X DELETE http://localhost:8080/partners/<id>
 docker run -d -p 8080:8080 --name partner-service --env-file .env partner-service
 ```
+
+### Build binary
+
+```bash
+GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o partner-service ./cmd/server/main.go
+
+# Kirim binary ke server
+scp ./partner-service user@ip-server:/opt/partner-service/
+
+# Kirim .env (jika ada perubahan config)
+scp .env user@ip-server:/opt/partner-service/
+```
+

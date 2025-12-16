@@ -17,12 +17,12 @@ COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -o partner-service ./cmd/server
 
 ######## Start a new stage from scratch #######
-FROM debian:bullseye-slim
+FROM alpine:3.13
 
 WORKDIR /app
 
 # Install ca-certificates to enable HTTPS calls
-RUN apt-get update && apt-get install -y ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN apk --no-cache add ca-certificates
 
 # Copy the Pre-built binary from the previous stage
 COPY --from=builder /app/partner-service .
