@@ -17,13 +17,12 @@ COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -o partner-service ./cmd/server
 
 ######## Start a new stage from scratch #######
-FROM alpine:3.18
-
+FROM debian:bookworm-slim
 
 WORKDIR /app
 
-# Install ca-certificates to enable HTTPS calls (if needed)
-RUN apk --no-cache add ca-certificates
+# Install ca-certificates to enable HTTPS calls
+RUN apt-get update && apt-get install -y ca-certificates && rm -rf /var/lib/apt/lists/*
 
 # Copy the Pre-built binary from the previous stage
 COPY --from=builder /app/partner-service .
