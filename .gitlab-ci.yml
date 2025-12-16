@@ -43,15 +43,15 @@ build to staging:
     - docker rm $APP_NAME || true
     - docker rmi $DOCKER_IMAGE:dev || true
     
-    # Generate .env from GitLab CI Variables
-    - echo "APP_PORT=8080" > .env
-    - echo "MONGODB_DSN=$MONGODB_DSN" >> .env
-    - echo "MONGO_DB=$MONGO_DB" >> .env
-    - echo "MONGO_USER=$MONGO_USER" >> .env
-    - echo "MONGO_PASSWORD=$MONGO_PASSWORD" >> .env
-    - echo "AUTH_USER=$AUTH_USER" >> .env
-    - echo "AUTH_PASSWORD=$AUTH_PASSWORD" >> .env
-    - echo "JWT_SECRET=$JWT_SECRET" >> .env
+    # Generate .env from GitLab CI Variables (without extra quotes)
+    - printf 'APP_PORT=8080\n' > .env
+    - printf 'MONGODB_DSN=%s\n' "$MONGODB_DSN" >> .env
+    - printf 'MONGO_DB=%s\n' "$MONGO_DB" >> .env
+    - printf 'MONGO_USER=%s\n' "$MONGO_USER" >> .env
+    - printf 'MONGO_PASSWORD=%s\n' "$MONGO_PASSWORD" >> .env
+    - printf 'AUTH_USER=%s\n' "$AUTH_USER" >> .env
+    - printf 'AUTH_PASSWORD=%s\n' "$AUTH_PASSWORD" >> .env
+    - printf 'JWT_SECRET=%s\n' "$JWT_SECRET" >> .env
     
     - docker run -d --network host --name $APP_NAME --env-file .env $DOCKER_IMAGE:dev
     - echo "fin deploy to staging"
@@ -68,15 +68,15 @@ build to production:
     - docker rm $APP_NAME || true
     - docker rmi $DOCKER_IMAGE:latest || true
     
-    # Generate .env for Production (Variables will be different based on Env Scope)
-    - echo "APP_PORT=8080" > .env
-    - echo "MONGODB_DSN=$MONGODB_DSN" >> .env
-    - echo "MONGO_DB=$MONGO_DB" >> .env
-    - echo "MONGO_USER=$MONGO_USER" >> .env
-    - echo "MONGO_PASSWORD=$MONGO_PASSWORD" >> .env
-    - echo "AUTH_USER=$AUTH_USER" >> .env
-    - echo "AUTH_PASSWORD=$AUTH_PASSWORD" >> .env
-    - echo "JWT_SECRET=$JWT_SECRET" >> .env
+    # Generate .env for Production (without extra quotes)
+    - printf 'APP_PORT=8080\n' > .env
+    - printf 'MONGODB_DSN=%s\n' "$MONGODB_DSN" >> .env
+    - printf 'MONGO_DB=%s\n' "$MONGO_DB" >> .env
+    - printf 'MONGO_USER=%s\n' "$MONGO_USER" >> .env
+    - printf 'MONGO_PASSWORD=%s\n' "$MONGO_PASSWORD" >> .env
+    - printf 'AUTH_USER=%s\n' "$AUTH_USER" >> .env
+    - printf 'AUTH_PASSWORD=%s\n' "$AUTH_PASSWORD" >> .env
+    - printf 'JWT_SECRET=%s\n' "$JWT_SECRET" >> .env
     
     - docker run -d --network host --name $APP_NAME --env-file .env $DOCKER_IMAGE:latest
     - echo "fin deploy to production"
